@@ -8,7 +8,7 @@
 
 ## About
 
-This project is inspired by the iconic Spotify Wrapped. For 2025, I decided to take a closer look at my streaming data month-by-month to highlight my top artists, favorite songs, and listening habits.
+Inspired by the iconic Spotify Wrapped experience, this project explores my 2025 Spotify streaming history through a month-by-month analysis of my listening habits. The dashboard highlights my top artists, favorite songs, and other listening patterns.
 
 - Shiny dashboard
 - Mobile-responsive user interface
@@ -22,7 +22,8 @@ spotify-wrapped
 ├── .gitignore
 ├── analysis
 │   ├── functions
-│   ├── fresh theme dashboard
+│   ├── raw_data
+│   ├── create_fresh_theme_dashboard.R
 │   ├── spotify_wrapped.qmd
 │   └── spotify_wrapped.html
 └── shinydashboard
@@ -36,52 +37,43 @@ spotify-wrapped
 
 ## Data
 
-The data was collected using a third-party API, IFTTT. This service allows Spotify users to connect Spotify with Google Sheets to automatically log information about each song streamed.
+The Extended Streaming History data was requested directly from my Spotify account. It contains my complete streaming history in chronological order, provided as a collection of JSON files.
 
-How to access the data:
+How to access and clean the data:
 ```{r}
 # load packages
+library(hms)
 library(here)
+library(readr)
+library(tidyr)
+library(dplyr)
+library(jsonlite)
 library(lubridate)
-library(tidyverse)
-library(googlesheets4)
 ```
 ```{r}
 # read data
-raw_data <- read_sheet("https://docs.google.com/spreadsheets/d/1U2XrypJcbxnK-hb4GnnqcOejY00HU1kcCVIfWHB_Q7A/edit?usp=sharing")
+raw_data_1 <- fromJSON(file(here("analysis", "raw_data", "Streaming_History_Audio_2025.json")))
+raw_data_2 <- fromJSON(file(here("analysis", "raw_data", "Streaming_History_Audio_2025_1.json")))
+raw_data_3 <- fromJSON(file(here("analysis", "raw_data", "Streaming_History_Audio_2025_2.json")))
 ```
 ```{r}
 # source cleaning functions
-source(here("analysis", "functions", "clean_data.R"))
-source(here("analysis", "functions", "monthly_clean_data.R"))
+source(here("analysis", "functions", "clean_raw_data.R"))
 
 # clean data
-spotify_data <- clean_data(raw_data)
-monthly_spotify_data <- monthly_clean_data(raw_data)
+spotify_data_2025 <- clean_raw_data(raw_data_1, raw_data_2, raw_data_3)
 ```
 The processed data is available for download in the `data` subfolder of the shinydashboard.
 
 ## Shiny Dashboard Preview
 <img src="shinydashboard/www/images/sliderInput.jpg" alt="sliderInput" width="100%" />
 
-The customized sliderInput, styled to resemble the Spotify streaming platform, allows users to select a numeric month. Adjusting the slider dynamically displays the corresponding monthly summary.
-
-<img src="shinydashboard/www/images/first_box.jpg" alt="first box" width="100%" />
-
-The first box of the monthly summary presents the selected month’s rank relative to other months, total streams, number of songs listened to, and number of artists listened to using valueBoxes. It also includes a data table showing the top 10 artists or songs for the month, which can be toggled using the radioGroupButtons at the top.
-
-<img src="shinydashboard/www/images/second_box.jpg" alt="second box" width="100%" />
-
-The second box of the monthly summary visualizes the selected month’s daily stream counts in a line plot, with shape icons highlighting the highest and lowest streaming days. It is accompanied by summary statistics, including the proportion of peak daily streams relative to total monthly streams and the average number of daily streams.
-
-<img src="shinydashboard/www/images/third_box.jpg" alt="third box" width="100%" />
-
-The third box of the monthly summary visualizes the selected month’s peak streaming day using a histogram, with dotted vertical lines indicating each part of the day (morning, afternoon, evening, and night). It is paired with one of four Lorde images and a message that corresponds to the time of day with the highest streaming activity.
+The customized sliderInput, styled to resemble Spotify's interface, allows users to select a month numerically. Adjusting the slider dynamically updates the dashboard to display the corresponding monthly summary.
 
 ## References
 
-Torres, M. (2025). *spotify_wrapped* [Google Sheets spreadsheet]. https://docs.google.com/spreadsheets/d/1U2XrypJcbxnK-hb4GnnqcOejY00HU1kcCVIfWHB_Q7A
+Spotify. (2025). *Extended streaming history* [Unpublished personal dataset].
 
 ## Acknowledgements
 
-This project could not have been done without the platforms Spotify and IFTTT.
+This project was made possible by Spotify's personal data export and the R Shiny framework, which enabled the development of an interactive dashboard for exploring and visualizing my listening history.
