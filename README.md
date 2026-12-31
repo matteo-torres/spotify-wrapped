@@ -8,7 +8,7 @@
 
 ## About
 
-Inspired by the iconic Spotify Wrapped experience, this project explores my 2025 Spotify streaming history through a month-by-month analysis of my listening habits. The dashboard highlights my top artists, favorite songs, and other listening patterns.
+Inspired by the iconic Spotify Wrapped experience, this project explores my Spotify streaming history through a month-by-month analysis of my listening habits. The dashboard highlights my top artists, favorite songs, and other listening patterns.
 
 - Shiny dashboard
 - Mobile-responsive user interface
